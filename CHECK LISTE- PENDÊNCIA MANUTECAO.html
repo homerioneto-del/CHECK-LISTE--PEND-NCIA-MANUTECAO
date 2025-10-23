@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Pendências de Equipamentos Elétricos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .select-custom {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+
+        .dark .select-custom {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%9ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-white dark:bg-gray-900 transition-colors duration-200">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                CHECK LIST - PENDÊNCIA MANUTENÇÃO
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400">
+                Sistema de gestão de pendências de equipamentos elétricos
+            </p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="bg-gray-50 dark:bg-gray-800 rounded-xl shadow-lg p-6 md:p-8">
+            <div class="space-y-6">
+                <!-- Número da Ocorrência -->
+                <div>
+                    <label for="numeroOcorrencia" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Número da Ocorrência
+                    </label>
+                    <input type="text" id="numeroOcorrencia" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent transition-colors duration-200" placeholder="Digite o número da ocorrência...">
+                </div>
+
+                <!-- Tipo de Pendência -->
+                <div>
+                    <label for="tipoPendencia" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Tipo de Pendência
+                    </label>
+                    <select id="tipoPendencia" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent select-custom appearance-none transition-colors duration-200">
+                        <option value="">Selecione o tipo de pendência...</option>
+                        <option value="Chave_Danificada">Chave Danificada</option>
+                        <option value="Cruzeta_Danificada">Cruzeta Danificada</option>
+                        <option value="Poste_Danificado">Poste Danificado</option>
+                        <option value="Rede_Partida">Rede Partida</option>
+                        <option value="Transformador_Avariado">Transformador Avariado</option>
+                        <option value="Cliente_Telemedido">Cliente Telemedido</option>
+                        <option value="Sem_Acesso">Sem Acesso</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+
+                <!-- Equipamento -->
+                <div>
+                    <label for="equipamento" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Equipamento
+                    </label>
+                    <select id="equipamento" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent select-custom appearance-none transition-colors duration-200" disabled>
+                        <option value="">Primeiro selecione o tipo de pendência...</option>
+                    </select>
+                </div>
+
+                <!-- Campos Dinâmicos -->
+                <div id="camposDinamicos" class="space-y-4 hidden">
+                    <!-- Campos serão inseridos dinamicamente aqui -->
+                </div>
+
+                <!-- Informações do Transformador -->
+                <div id="infoTransformador" class="hidden">
+                    <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+                        <div class="mb-4">
+                            <h3 class="text-sm font-medium text-yellow-800 dark:text-yellow-300">⚡ Dados do Transformador</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="marca_transformador" class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Marca:</label>
+                                <input type="text" id="marca_transformador" placeholder="Digite a marca..." class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent transition-colors duration-200">
+                            </div>
+                            <div>
+                                <label for="numero_transformador" class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Nº:</label>
+                                <input type="text" id="numero_transformador" placeholder="Digite o número..." class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent transition-colors duration-200">
+                            </div>
+                            <div>
+                                <label for="tipo_trafo" class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Tipo de trafo:</label>
+                                <input type="text" id="tipo_trafo" placeholder="Ex: Distribuição, Força..." class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent transition-colors duration-200">
+                            </div>
+                            <div>
+                                <label for="fabricacao_transformador" class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Fabricação:</label>
+                                <input type="text" id="fabricacao_transformador" placeholder="Ex: 2020, Jan/2020..." class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent transition-colors duration-200">
+                            </div>
+                            <div>
+                                <label for="tensao_primaria" class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Tensão Primária:</label>
+                                <input type="text" id="tensao_primaria" placeholder="Ex: 13.8 kV, 15 kV..." class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent transition-colors duration-200">
+                            </div>
+                            <div>
+                                <label for="tensao_secundaria" class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Tensão Secundária:</label>
+                                <input type="text" id="tensao_secundaria" placeholder="Ex: 380/220 V, 440/220 V..." class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent transition-colors duration-200">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label for="observacao_transformador" class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Observação:</label>
+                                <textarea id="observacao_transformador" rows="3" placeholder="Digite observações adicionais sobre o transformador..." class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent transition-colors duration-200"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Dados Concatenados -->
+                        <div class="mt-4 bg-gray-100 dark:bg-gray-700 rounded-lg p-3">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-xs font-medium text-gray-700 dark:text-gray-300">Dados:</label>
+                                <button onclick="copiarDadosConcatenados()" class="px-2 py-1 bg-blue-500 hover:bg-blue-600 text-white text-xs rounded transition-colors duration-200">
+                                    📋 Copiar
+                                </button>
+                            </div>
+                            <div id="dadosConcatenados" class="text-xs text-gray-600 dark:text-gray-400 bg-white dark:bg-gray-800 p-2 rounded border min-h-[2rem] break-words">
+                                Preencha os campos acima para ver os dados concatenados...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informações Selecionadas -->
+                <div id="infoSelecionada" class="hidden bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                    <h3 class="text-sm font-medium text-blue-800 dark:text-blue-300 mb-2">Seleção Atual:</h3>
+                    <div class="text-sm text-blue-700 dark:text-blue-400">
+                        <p><strong>Tipo:</strong> <span id="tipoSelecionado">-</span></p>
+                        <p><strong>Equipamento:</strong> <span id="equipamentoSelecionado">-</span></p>
+                    </div>
+                </div>
+
+                <!-- Botões de Ação -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-4">
+                    <button onclick="limparSelecao()" class="flex-1 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white font-medium rounded-lg transition-colors duration-200">
+                        Limpar
+                    </button>
+                    <button onclick="gerarTextoFormatado()" class="flex-1 px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors duration-200" disabled id="btnGerar">
+                        📋 Gerar e Copiar Texto
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Texto Formatado -->
+        <div id="textoFormatado" class="hidden mt-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-sm font-medium text-blue-800 dark:text-blue-300">📋 Texto Formatado (Copiado para Área de Transferência)</h3>
+                <button onclick="copiarTextoNovamente()" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded transition-colors duration-200">
+                    Copiar Novamente
+                </button>
+            </div>
+            <div id="textoFormatadoConteudo" class="text-sm text-blue-700 dark:text-blue-400 bg-white dark:bg-gray-800 p-3 rounded border font-mono whitespace-pre-wrap"></div>
+        </div>
+
+        <!-- Dados do Email -->
+        <div id="dadosEmail" class="hidden mt-6 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-sm font-medium text-green-800 dark:text-green-300">📧 Dados para Email</h3>
+                <div class="flex gap-2">
+                    <button onclick="abrirOutlook()" class="px-3 py-1 bg-primary hover:bg-purple-700 text-white text-xs rounded transition-colors duration-200">
+                        📧 Abrir Outlook
+                    </button>
+                    <button onclick="copiarAssuntoEmail()" class="px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded transition-colors duration-200">
+                        Copiar Assunto
+                    </button>
+                    <button onclick="copiarCorpoEmail()" class="px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded transition-colors duration-200">
+                        Copiar Corpo
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-green-800 dark:text-green-300 mb-1">Assunto:</label>
+                    <div id="assuntoEmail" class="text-sm text-green-700 dark:text-green-400 bg-white dark:bg-gray-800 p-2 rounded border break-words"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-green-800 dark:text-green-300 mb-1">Corpo do Email:</label>
+                    <div id="corpoEmail" class="text-sm text-green-700 dark:text-green-400 bg-white dark:bg-gray-800 p-3 rounded border font-mono whitespace-pre-wrap"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuração de campos dinâmicos por tipo de pendência
+        const camposPorTipo = {
+            "Chave_Danificada": [
+                {id: "quantidade_pecas", label: "Qual a quantidade de peças devem ser providenciadas?", type: "number"},
+                {id: "clientes_isolados", label: "Qual a quantidade de clientes isolados?", type: "number"},
+                {id: "condicoes_acesso", label: "Quais as condições de acesso?", type: "textarea"},
+                {id: "responsavel_regional", label: "Quem foi o responsável acionado na regional?", type: "text"}
+            ],
+            "Cruzeta_Danificada": [
+                {id: "quantidade_pecas", label: "Qual a quantidade de peças devem ser providenciadas?", type: "number"},
+                {id: "clientes_isolados", label: "Qual a quantidade de clientes isolados?", type: "number"},
+                {id: "materiais_adicionais", label: "Digitar quais materiais adicionais devem ser providenciados ou informações adicionais!", type: "textarea"},
+                {id: "condicoes_acesso", label: "Quais as condições de acesso?", type: "textarea"},
+                {id: "responsavel_regional", label: "Quem foi o responsável acionado na regional?", type: "text"}
+            ],
+            "Poste_Danificado": [
+                {id: "quantidade_pecas", label: "Qual a quantidade de peças devem ser providenciadas?", type: "number"},
+                {id: "clientes_isolados", label: "Qual a quantidade de clientes isolados?", type: "number"},
+                {id: "materiais_adicionais", label: "Digitar quais materiais adicionais devem ser providenciados ou informações adicionais!", type: "textarea"},
+                {id: "condicoes_acesso", label: "Quais as condições de acesso?", type: "textarea"},
+                {id: "responsavel_regional", label: "Quem foi o responsável acionado na regional?", type: "text"}
+            ],
+            "Rede_Partida": [
+                {id: "quantidade_pecas", label: "Qual a quantidade de peças devem ser providenciadas?", type: "number"},
+                {id: "clientes_isolados", label: "Qual a quantidade de clientes isolados?", type: "number"},
+                {id: "materiais_adicionais", label: "Digitar quais materiais adicionais devem ser providenciados ou informações adicionais!", type: "textarea"},
+                {id: "condicoes_acesso", label: "Quais as condições de acesso?", type: "textarea"},
+                {id: "responsavel_regional", label: "Quem foi o responsável acionado na regional?", type: "text"}
+            ],
+            "Transformador_Avariado": [
+                {id: "teste_vazio", label: "Foi feito teste em vazio no transformador?", type: "select", options: ["Sim", "Não"]},
+                {id: "tipo_transformador", label: "O transformador é monofásico, bifásico ou trifásico?", type: "select", options: ["Monofásico", "Bifásico", "Trifásico"]},
+                {id: "quantidade_pecas", label: "Qual a quantidade de peças devem ser providenciadas?", type: "number"},
+                {id: "clientes_isolados", label: "Qual a quantidade de clientes isolados?", type: "number"},
+                {id: "materiais_adicionais", label: "Digitar quais materiais adicionais devem ser providenciados ou informações adicionais!", type: "textarea"},
+                {id: "condicoes_acesso", label: "Quais as condições de acesso?", type: "textarea"},
+                {id: "responsavel_regional", label: "Quem foi o responsável acionado na regional?", type: "text"}
+            ],
+            "Cliente_Telemedido": [
+                {id: "clientes_afetados", label: "Qual a quantidade de clientes afetados?", type: "number"},
+                {id: "materiais_adicionais", label: "Digitar quais materiais adicionais devem ser providenciados ou informações adicionais!", type: "textarea"},
+                {id: "condicoes_acesso", label: "Quais as condições de acesso?", type: "textarea"},
+                {id: "responsavel_regional", label: "Quem foi o responsável acionado na regional?", type: "text"}
+            ],
+            "Sem_Acesso": [
+                {id: "clientes_isolados", label: "Qual a quantidade de clientes isolados?", type: "number"},
+                {id: "condicoes_acesso", label: "Quais as condições de acesso?", type: "textarea"},
+                {id: "responsavel_regional", label: "Quem foi o responsável acionado na regional?", type: "text"}
+            ],
+            "Outros": [
+                {id: "clientes_isolados", label: "Qual a quantidade de clientes isolados?", type: "number"},
+                {id: "materiais_adicionais", label: "Digitar quais materiais adicionais devem ser providenciados ou informações adicionais!", type: "textarea"},
+                {id: "condicoes_acesso", label: "Quais as condições de acesso?", type: "textarea"},
+                {id: "responsavel_regional", label: "Quem foi o responsável acionado na regional?", type: "text"}
+            ]
+        };
+
+        // Dados dos equipamentos por tipo de pendência
+        const equipamentosPorTipo = {
+            "Chave_Danificada": [
+                "CHAVE FACA 15 KV 400A",
+                "CHAVE FUSIVEL 15 KV, 100 A, 2000 A, BASE C",
+                "CHAVE FUSIVEL 15 KV, 50 A, 1200 A",
+                "CHAVE FUSIVEL 25,8 KV, 100 A, 6300 A, BASE C",
+                "CHAVE FUSIVEL 34,5 KV, 100 A, 5 KA, 20.000 A",
+                "CHAVE FUSIVEL 15 KV, 100 A, 4000 A"
+            ],
+            "Cruzeta_Danificada": [
+                "CRUZETA 'L', COMPRIMENTO 1700 MM",
+                "CRUZETA 'T', COMPRIMENTO 2100 MM",
+                "CRUZETA 'L', COMPRIMENTO 900 MM"
+            ],
+            "Poste_Danificado": [
+                "POSTE CONC. ARM DT 400/12 MTS",
+                "POSTE CONC. ARM DT 400/9 MTS",
+                "POSTE CONC. ARM DT 500/10 MTS",
+                "POSTE CONC. ARM DT 500/12 MTS",
+                "POSTE CONC. ARM DT 500/13 MTS",
+                "POSTE CONC. ARM DT 600/13 MTS",
+                "POSTE CONC. ARM DT 100/8 MTS",
+                "POSTE CONC. ARM DT 400/11 MTS",
+                "POSTE CONC. ARM DT 500/11 MTS",
+                "POSTE CONC. ARM DT 150/10 MTS",
+                "POSTE CONC. ARM DT 150/9 MTS",
+                "POSTE CONC. ARM DT 200/10 MTS",
+                "POSTE CONC. ARM DT 200/11 MTS",
+                "POSTE CONC. ARM DT 200/9 MTS",
+                "POSTE CONC. ARM DT 300/10 MTS",
+                "POSTE CONC. ARM DT 300/11 MTS",
+                "POSTE CONC. ARM DT 300/13 MTS",
+                "POSTE CONC. ARM DT 300/8 MTS",
+                "POSTE CONC. ARM DT 300/9 MTS"
+            ],
+            "Rede_Partida": [
+                "CABOS NUS ALUMINIO 1/0 AWG TIPO CAA, 7 FIOS",
+                "CABOS NUS ALUMINIO 1/0 AWG TIPO CA, 7 FIOS",
+                "CABOS NUS ALUMINIO 2 AWG TIPO CA, 7 FIOS",
+                "CABOS NUS ALUMINIO 2 AWG TIPO CAA, 7 FIOS",
+                "CABOS NUS ALUMINIO 2/0 AWG TIPO CAA, 7 FIOS",
+                "CABOS NUS ALUMINIO 336,4 MCM TIPO CA, 19 FIOS",
+                "CABOS NUS ALUMINIO 336,4 MCM TIPO CAA, 26/7 FIOS",
+                "CABOS NUS ALUMINIO 4 AWG TIPO CA, 7 FIOS",
+                "CABOS NUS ALUMINIO 4/0 AWG TIPO CAA, 7 FIOS",
+                "CABOS NUS ALUMINIO 636 MCM, TIPO CAA, 26 FIOS",
+                "CABOS NUS ALUMINIO 4 AWG TIPO CAA, 7 FIOS",
+                "CABOS NUS ALUMINIO 477 MCM TIPO CAA, 26/7 FIOS",
+                "CABOS NUS ALUMINIO 4/0 AWG TIPO CA , 7 FIOS",
+                "REDE MULTIPLEX"
+            ],
+            "Transformador_Avariado": [
+                "TRANSFORMADOR 10 KVA, 34,5 KV, 440/220 V",
+                "TRANSFORMADOR 112,5 KVA, 15 KV",
+                "TRANSFORMADOR 15 KV, 34,5 KV, 440/220 V",
+                "TRANSFORMADOR 15 KVA, 15 KV",
+                "TRANSFORMADOR 15 KVA, 34,5 KV",
+                "TRANSFORMADOR 225 KVA, 15 KV",
+                "TRANSFORMADOR 30 KVA, 15 KV",
+                "TRANSFORMADOR 30 KVA, 34,5 KV",
+                "TRANSFORMADOR 300 KVA, 15 KV, 380/220 V",
+                "TRANSFORMADOR 45 KVA, 15 KV",
+                "TRANSFORMADOR 5 KVA, 34,5 KV, 440/220 V",
+                "TRANSFORMADOR 500 KVA, 14,4 KV",
+                "TRANSFORMADOR 75 KVA, 34,5 KV",
+                "TRANSFORMADOR MONO 15 KVA, 7.9 KV",
+                "TRANSFORMADOR SERVIÇOS AUXILIARES, 75 KVA, 15 KV",
+                "TRANSFORMADOR 45 KVA, 34,5 KV",
+                "TRANSFORMADOR 10 KVA, 15 KV",
+                "TRANSFORMADOR 75 KVA, 15 KV",
+                "TRANSFORMADOR 150 KVA, 15 KV",
+                "TRANSFORMADOR 5 KVA, 15 KV",
+                "TRANSFORMADOR 150 KVA, 34,5 KV"
+            ],
+            "Cliente_Telemedido": [
+                "SMC",
+                "SMI"
+            ],
+            "Sem_Acesso": [
+                "Sem Acesso"
+            ],
+            "Outros": [
+                "Outros"
+            ]
+        };
+
+        // Configuração do modo escuro
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Elementos
+        const tipoPendenciaSelect = document.getElementById('tipoPendencia');
+        const equipamentoSelect = document.getElementById('equipamento');
+        const infoSelecionada = document.getElementById('infoSelecionada');
+        const tipoSelecionado = document.getElementById('tipoSelecionado');
+        const equipamentoSelecionado = document.getElementById('equipamentoSelecionado');
+
+        // Variáveis globais para armazenar dados
+        let ultimoTextoGerado = '';
+        let ultimoAssuntoEmail = '';
+        let ultimoCorpoEmail = '';
+
+        // Função para criar campos dinâmicos
+        function criarCamposDinamicos(tipo) {
+            const camposDinamicos = document.getElementById('camposDinamicos');
+            camposDinamicos.innerHTML = '';
+
+            if (tipo && camposPorTipo[tipo]) {
+                const campos = camposPorTipo[tipo];
+
+                campos.forEach(campo => {
+                    const div = document.createElement('div');
+
+                    const label = document.createElement('label');
+                    label.setAttribute('for', campo.id);
+                    label.className = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2';
+                    label.textContent = campo.label;
+
+                    let input;
+                    const baseClasses = 'w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent transition-colors duration-200';
+
+                    if (campo.type === 'textarea') {
+                        input = document.createElement('textarea');
+                        input.className = baseClasses;
+                        input.rows = 3;
+                        input.placeholder = 'Digite aqui...';
+                    } else if (campo.type === 'select') {
+                        input = document.createElement('select');
+                        input.className = baseClasses + ' select-custom appearance-none';
+
+                        const defaultOption = document.createElement('option');
+                        defaultOption.value = '';
+                        defaultOption.textContent = 'Selecione...';
+                        input.appendChild(defaultOption);
+
+                        campo.options.forEach(option => {
+                            const optionEl = document.createElement('option');
+                            optionEl.value = option;
+                            optionEl.textContent = option;
+                            input.appendChild(optionEl);
+                        });
+                    } else if (campo.type === 'number') {
+                        input = document.createElement('input');
+                        input.type = 'number';
+                        input.className = baseClasses;
+                        input.min = '0';
+                        input.placeholder = '0';
+                    } else {
+                        input = document.createElement('input');
+                        input.type = 'text';
+                        input.className = baseClasses;
+                        input.placeholder = 'Digite aqui...';
+                    }
+
+                    input.id = campo.id;
+                    input.setAttribute('data-campo', campo.id);
+
+                    div.appendChild(label);
+                    div.appendChild(input);
+                    camposDinamicos.appendChild(div);
+                });
+
+                camposDinamicos.classList.remove('hidden');
+            } else {
+                camposDinamicos.classList.add('hidden');
+            }
+        }
+
+        // Event listener para mudança de tipo de pendência
+        tipoPendenciaSelect.addEventListener('change', function() {
+            const tipo = this.value;
+
+            equipamentoSelect.innerHTML = '';
+            equipamentoSelect.disabled = true;
+            infoSelecionada.classList.add('hidden');
+
+            criarCamposDinamicos(tipo);
+
+            const infoTransformador = document.getElementById('infoTransformador');
+            if (tipo === 'Transformador_Avariado') {
+                infoTransformador.classList.remove('hidden');
+            } else {
+                infoTransformador.classList.add('hidden');
+            }
+
+            if (tipo && equipamentosPorTipo[tipo]) {
+                const optionDefault = document.createElement('option');
+                optionDefault.value = '';
+                optionDefault.textContent = 'Selecione o equipamento...';
+                equipamentoSelect.appendChild(optionDefault);
+
+                equipamentosPorTipo[tipo].forEach(equipamento => {
+                    const option = document.createElement('option');
+                    option.value = equipamento;
+                    option.textContent = equipamento;
+                    equipamentoSelect.appendChild(option);
+                });
+
+                equipamentoSelect.disabled = false;
+            } else {
+                const optionDefault = document.createElement('option');
+                optionDefault.value = '';
+                optionDefault.textContent = 'Primeiro selecione o tipo de pendência...';
+                equipamentoSelect.appendChild(optionDefault);
+            }
+        });
+
+        // Event listener para mudança de equipamento
+        equipamentoSelect.addEventListener('change', function() {
+            const tipo = tipoPendenciaSelect.value;
+            const equipamento = this.value;
+            const btnGerar = document.getElementById('btnGerar');
+
+            if (tipo && equipamento) {
+                const tipoTexto = tipoPendenciaSelect.options[tipoPendenciaSelect.selectedIndex].text;
+                tipoSelecionado.textContent = tipoTexto;
+                equipamentoSelecionado.textContent = equipamento;
+                infoSelecionada.classList.remove('hidden');
+                btnGerar.disabled = false;
+            } else {
+                infoSelecionada.classList.add('hidden');
+                btnGerar.disabled = true;
+            }
+        });
+
+        // Função para limpar seleção
+        function limparSelecao() {
+            const btnGerar = document.getElementById('btnGerar');
+
+            const numeroOcorrenciaInput = document.getElementById('numeroOcorrencia');
+            if (numeroOcorrenciaInput) {
+                numeroOcorrenciaInput.value = '';
+            }
+
+            tipoPendenciaSelect.value = '';
+            equipamentoSelect.innerHTML = '<option value="">Primeiro selecione o tipo de pendência...</option>';
+            equipamentoSelect.disabled = true;
+            infoSelecionada.classList.add('hidden');
+            btnGerar.disabled = true;
+
+            const camposDinamicos = document.getElementById('camposDinamicos');
+            camposDinamicos.innerHTML = '';
+            camposDinamicos.classList.add('hidden');
+
+            const textoFormatadoDiv = document.getElementById('textoFormatado');
+            const dadosEmailDiv = document.getElementById('dadosEmail');
+            textoFormatadoDiv.classList.add('hidden');
+            dadosEmailDiv.classList.add('hidden');
+            ultimoTextoGerado = '';
+            ultimoAssuntoEmail = '';
+            ultimoCorpoEmail = '';
+        }
+
+        // Função para gerar texto formatado
+        function gerarTextoFormatado() {
+            const tipo = tipoPendenciaSelect.options[tipoPendenciaSelect.selectedIndex].text;
+            const equipamento = equipamentoSelect.value;
+
+            if (!tipo || !equipamento) {
+                return;
+            }
+
+            const dados = {
+                tipoPendencia: tipo,
+                equipamento: equipamento,
+                testeVazio: '',
+                tipoTransformador: '',
+                quantidadePecas: '',
+                clientesIsolados: '',
+                clientesAfetados: '',
+                materiaisAdicionais: '',
+                condicoesAcesso: '',
+                responsavelRegional: '',
+                marcaTransformador: '',
+                numeroTransformador: '',
+                tipoTrafo: '',
+                fabricacaoTransformador: '',
+                tensaoPrimaria: '',
+                tensaoSecundaria: ''
+            };
+
+            const camposDinamicos = document.getElementById('camposDinamicos');
+            const inputs = camposDinamicos.querySelectorAll('input, select, textarea');
+
+            inputs.forEach(input => {
+                const valor = input.value || '';
+                switch(input.id) {
+                    case 'teste_vazio':
+                        dados.testeVazio = valor;
+                        break;
+                    case 'tipo_transformador':
+                        dados.tipoTransformador = valor;
+                        break;
+                    case 'quantidade_pecas':
+                        dados.quantidadePecas = valor;
+                        break;
+                    case 'clientes_isolados':
+                        dados.clientesIsolados = valor;
+                        break;
+                    case 'clientes_afetados':
+                        dados.clientesAfetados = valor;
+                        break;
+                    case 'materiais_adicionais':
+                        dados.materiaisAdicionais = valor;
+                        break;
+                    case 'condicoes_acesso':
+                        dados.condicoesAcesso = valor;
+                        break;
+                    case 'responsavel_regional':
+                        dados.responsavelRegional = valor;
+                        break;
+                }
+            });
+
+            if (tipoPendenciaSelect.value === 'Transformador_Avariado') {
+                dados.marcaTransformador = document.getElementById('marca_transformador')?.value || '';
+                dados.numeroTransformador = document.getElementById('numero_transformador')?.value || '';
+                dados.tipoTrafo = document.getElementById('tipo_trafo')?.value || '';
+                dados.fabricacaoTransformador = document.getElementById('fabricacao_transformador')?.value || '';
+                dados.tensaoPrimaria = document.getElementById('tensao_primaria')?.value || '';
+                dados.tensaoSecundaria = document.getElementById('tensao_secundaria')?.value || '';
+            }
+
+            let textoFormatado = `TIPO DE PENDENCIA: ${dados.tipoPendencia}
+NECESSÁRIO PROVIDENCIAR: ${dados.equipamento}`;
+
+            if (dados.testeVazio) {
+                textoFormatado += `\nTESTE EM VAZIO: ${dados.testeVazio}`;
+            }
+
+            if (dados.tipoTransformador) {
+                textoFormatado += `\nTIPO TRANSFORMADOR: ${dados.tipoTransformador}`;
+            }
+
+            if (dados.quantidadePecas) {
+                textoFormatado += `\nQUANTIDADE DE PEÇAS: ${dados.quantidadePecas}`;
+            }
+
+            if (dados.clientesIsolados) {
+                textoFormatado += `\nCLIENTES ISOLADOS: ${dados.clientesIsolados}`;
+            }
+
+            if (dados.clientesAfetados) {
+                textoFormatado += `\nCLIENTES AFETADOS: ${dados.clientesAfetados}`;
+            }
+
+            if (dados.materiaisAdicionais) {
+                textoFormatado += `\nMATERIAIS/INFO ADICIONAIS: ${dados.materiaisAdicionais}`;
+            }
+
+            if (dados.condicoesAcesso) {
+                textoFormatado += `\nACESSO: ${dados.condicoesAcesso}`;
+            }
+
+            if (dados.responsavelRegional) {
+                textoFormatado += `\nRESPONSAVEL ACIONADO NA REGIONAL: ${dados.responsavelRegional}`;
+            }
+
+            ultimoTextoGerado = textoFormatado;
+
+            const textoFormatadoDiv = document.getElementById('textoFormatado');
+            const textoFormatadoConteudo = document.getElementById('textoFormatadoConteudo');
+            textoFormatadoConteudo.textContent = textoFormatado;
+            textoFormatadoDiv.classList.remove('hidden');
+
+            copiarTextoUniversal(textoFormatado);
+
+            gerarDadosEmail(textoFormatado, dados);
+
+            textoFormatadoDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Função para gerar dados do email
+        function gerarDadosEmail(textoFormatado, dados) {
+            const tipoTexto = tipoPendenciaSelect.options[tipoPendenciaSelect.selectedIndex].text;
+            const numeroOcorrencia = document.getElementById('numeroOcorrencia')?.value || '';
+
+            let assunto = `Pendencia - ${tipoTexto}`;
+            if (numeroOcorrencia) {
+                assunto = `Pendencia - ${tipoTexto} - Número da Ocorrência-${numeroOcorrencia}`;
+            }
+
+            const corpoEmail = `Prezado(a),
+
+Conforme solicitado, encaminho abaixo os dados da ocorrência enviada para a base de manutenção
+
+${textoFormatado}`;
+
+            ultimoAssuntoEmail = assunto;
+            ultimoCorpoEmail = corpoEmail;
+
+            const dadosEmailDiv = document.getElementById('dadosEmail');
+            const assuntoEmailDiv = document.getElementById('assuntoEmail');
+            const corpoEmailDiv = document.getElementById('corpoEmail');
+
+            assuntoEmailDiv.textContent = assunto;
+            corpoEmailDiv.textContent = corpoEmail;
+            dadosEmailDiv.classList.remove('hidden');
+        }
+
+        // Função para abrir Outlook Web App
+        function abrirOutlook() {
+            if (ultimoAssuntoEmail && ultimoCorpoEmail) {
+                const assuntoCodificado = encodeURIComponent(ultimoAssuntoEmail);
+                const corpoCodificado = encodeURIComponent(ultimoCorpoEmail);
+                const link = `https://outlook.office.com/mail/deeplink/compose?subject=${assuntoCodificado}&body=${corpoCodificado}`;
+                window.open(link, "_blank");
+            } else {
+                window.open("https://outlook.office.com/mail/deeplink/compose", "_blank");
+            }
+        }
+
+        // Função para copiar assunto do email
+        function copiarAssuntoEmail() {
+            if (ultimoAssuntoEmail) {
+                copiarTextoUniversal(ultimoAssuntoEmail);
+            }
+        }
+
+        // Função para copiar corpo do email
+        function copiarCorpoEmail() {
+            if (ultimoCorpoEmail) {
+                copiarTextoUniversal(ultimoCorpoEmail);
+            }
+        }
+
+        // Função para copiar o texto novamente
+        function copiarTextoNovamente() {
+            if (ultimoTextoGerado) {
+                copiarTextoUniversal(ultimoTextoGerado);
+            }
+        }
+
+        // Função para atualizar dados concatenados em tempo real
+        function atualizarDadosConcatenados() {
+            const marca = document.getElementById('marca_transformador')?.value || '';
+            const numero = document.getElementById('numero_transformador')?.value || '';
+            const tipoTrafo = document.getElementById('tipo_trafo')?.value || '';
+            const fabricacao = document.getElementById('fabricacao_transformador')?.value || '';
+            const tensaoPrimaria = document.getElementById('tensao_primaria')?.value || '';
+            const tensaoSecundaria = document.getElementById('tensao_secundaria')?.value || '';
+            const observacao = document.getElementById('observacao_transformador')?.value || '';
+
+            const dadosArray = [];
+
+            if (marca) dadosArray.push(`MARCA: ${marca}`);
+            if (numero) dadosArray.push(`Nº: ${numero}`);
+            if (tipoTrafo) dadosArray.push(`TIPO DE TRAFO: ${tipoTrafo}`);
+            if (fabricacao) dadosArray.push(`FABRICAÇÃO: ${fabricacao}`);
+            if (tensaoPrimaria) dadosArray.push(`TENSÃO PRIMÁRIA: ${tensaoPrimaria}`);
+            if (tensaoSecundaria) dadosArray.push(`TENSÃO SECUNDÁRIA: ${tensaoSecundaria}`);
+            if (observacao) dadosArray.push(`OBSERVAÇÃO: ${observacao}`);
+
+            let textoDados = dadosArray.length > 0
+                ? dadosArray.join(' - ')
+                : 'Preencha os campos acima para ver os dados concatenados...';
+
+            const dadosConcatenadosDiv = document.getElementById('dadosConcatenados');
+            if (dadosConcatenadosDiv) {
+                dadosConcatenadosDiv.textContent = textoDados;
+            }
+        }
+
+        // Função para copiar texto com múltiplos fallbacks
+        function copiarTextoUniversal(texto) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(texto).catch(() => {
+                    tentarCopiaExecCommand(texto);
+                });
+            } else {
+                tentarCopiaExecCommand(texto);
+            }
+        }
+
+        // Método execCommand
+        function tentarCopiaExecCommand(texto) {
+            try {
+                const elementoTemp = document.createElement('textarea');
+                elementoTemp.value = texto;
+                elementoTemp.style.position = 'fixed';
+                elementoTemp.style.left = '-9999px';
+                elementoTemp.style.top = '0';
+                document.body.appendChild(elementoTemp);
+
+                elementoTemp.focus();
+                elementoTemp.select();
+                elementoTemp.setSelectionRange(0, 99999);
+
+                document.execCommand('copy');
+                document.body.removeChild(elementoTemp);
+            } catch (err) {
+                console.error('Erro ao copiar:', err);
+            }
+        }
+
+        // Função para copiar dados concatenados
+        function copiarDadosConcatenados() {
+            const dadosConcatenadosDiv = document.getElementById('dadosConcatenados');
+            const textoDados = dadosConcatenadosDiv?.textContent || '';
+
+            if (textoDados && textoDados !== 'Preencha os campos acima para ver os dados concatenados...') {
+                copiarTextoUniversal(textoDados);
+            }
+        }
+
+        // Event listeners para campos do transformador
+        document.addEventListener('DOMContentLoaded', function() {
+            const camposTransformador = [
+                'marca_transformador',
+                'numero_transformador',
+                'tipo_trafo',
+                'fabricacao_transformador',
+                'tensao_primaria',
+                'tensao_secundaria',
+                'observacao_transformador'
+            ];
+
+            function adicionarEventListeners() {
+                camposTransformador.forEach(campoId => {
+                    const campo = document.getElementById(campoId);
+                    if (campo) {
+                        campo.addEventListener('input', atualizarDadosConcatenados);
+                        campo.addEventListener('change', atualizarDadosConcatenados);
+                    }
+                });
+            }
+
+            adicionarEventListeners();
+
+            const observer = new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
+                    if (mutation.type === 'childList') {
+                        adicionarEventListeners();
+                    }
+                });
+            });
+
+            const infoTransformador = document.getElementById('infoTransformador');
+            if (infoTransformador) {
+                observer.observe(infoTransformador, {
+                    childList: true,
+                    subtree: true
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
